@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071326">
+<title>Cortana AI</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at top,#174878,#071326 70%);
+  color:white;
+  font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+
+header { text-align:center;padding:24px 15px 10px; }
+
+h1 {
+  color:#8edaff;
+  letter-spacing:6px;
+  margin:10px;
+}
+
+.status { color:#8bcaff;font-size:13px; }
+
+.avatar {
+  width:190px;
+  max-width:60vw;
+  margin:15px auto;
+  filter:drop-shadow(0 0 20px #3daaff);
+  animation:float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% { transform:translateY(-7px); }
+}
+
+#face { transform-origin:center; }
+
+main {
+  max-width:550px;
+  margin:auto;
+  padding:12px 18px 30px;
+}
+
+#chat {
+  height:320px;
+  overflow-y:auto;
+  background:#102442cc;
+  border:1px solid #397db3;
+  border-radius:17px;
+  padding:14px;
+}
+
+.message {
+  padding:12px;
+  margin:10px 0;
+  border-radius:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.cortana { background:#19416a; }
+.user { background:#1767a4;text-align:right; }
+
+.controls {
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+
+input,select {
+  background:#102b48;
+  color:white;
+  border:1px solid #397db3;
+  border-radius:10px;
+  padding:13px;
+  min-width:0;
+}
+
+input { flex:1; }
+
+button {
+  background:#17639b;
+  color:white;
+  border:1px solid #69bdff;
+  border-radius:11px;
+  padding:12px 15px;
+  cursor:pointer;
+}
+
+.actions {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:13px 0;
+}
+
+.settings {
+  margin-top:20px;
+  padding:15px;
+  border:1px solid #397db3;
+  border-radius:13px;
+}
+
+.settings label {
+  display:block;
+  margin:12px 0 6px;
+  color:#a8d8ff;
+}
+
+.settings select { width:100%; }
+
+footer {
+  text-align:center;
+  color:#8daac5;
+  font-size:12px;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="avatar">
+    <svg viewBox="0 0 200 220"
+      xmlns="http://www.w3.org/2000/svg">
+
+      <defs>
+        <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#e4faff"/>
+          <stop offset=".5" stop-color="#70cfff"/>
+          <stop offset="1" stop-color="#1766aa"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+      </defs>
+
+      <ellipse cx="100" cy="205" rx="75" ry="10"
+        fill="#40aaff" opacity=".3"/>
+
+      <path d="M30 215 Q35 165 65 155
+        L135 155 Q165 165 170 215"
+        fill="#3198dc" opacity=".65"/>
+
+      <path d="M45 83 Q40 20 100 18
+        Q160 20 155 83 L150 130
+        Q145 166 100 175
+        Q55 166 50 130 Z"
+        fill="url(#skin)" opacity=".88"/>
+
+      <path d="M52 86 Q48 15 100 15
+        Q153 15 148 86
+        Q135 42 100 43
+        Q65 43 52 86"
+        fill="#d7f7ff" opacity=".75"/>
+
+      <path d="M62 98 Q78 83 92 98"
+        fill="none" stroke="#164e86" stroke-width="4"
+        stroke-linecap="round"/>
+
+      <path d="M108 98 Q122 83 138 98"
+        fill="none" stroke="#164e86" stroke-width="4"
+        stroke-linecap="round"/>
+
+      <ellipse cx="78" cy="111" rx="11" ry="5"
+        fill="#ffffff" opacity=".95"/>
+
+      <ellipse cx="122" cy="111" rx="11" ry="5"
+        fill="#ffffff" opacity=".95"/>
+
+      <circle cx="78" cy="111" r="4" fill="#1768c4"/>
+      <circle cx="122" cy="111" r="4" fill="#1768c4"/>
+
+      <path d="M100 112 L96 132 L104 132"
+        fill="none" stroke="#267bb5" stroke-width="2"/>
+
+      <path d="M82 145 Q100 158 118 145"
+        fill="none" stroke="#1768a7" stroke-width="3"
+        stroke-linecap="round"/>
+
+      <path d="M50 80 Q35 120 50 145"
+        fill="none" stroke="#9deaff" stroke-width="2"/>
+
+      <path d="M150 80 Q165 120 150 145"
+        fill="none" stroke="#9deaff" stroke-width="2"/>
+
+      <ellipse cx="100" cy="105" rx="63" ry="88"
+        fill="none" stroke="#7adfff" opacity=".35"/>
+
+    </svg>
+  </div>
+
+  <h1>CORTANA</h1>
+  <p class="status" id="status">● ONLINE · READY TO TALK</p>
+
+</header>
+
+<main>
+
+  <div id="chat" aria-live="polite"></div>
+
+  <div class="controls">
+    <input id="userInput"
+      placeholder="Talk to Cortana..."
+      autocomplete="off">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="actions">
+    <button onclick="startVoice()">🎤 Talk</button>
+    <button onclick="stopVoice()">🔇 Stop voice</button>
+  </div>
+
+  <section class="settings">
+    <h3>⚙ Cortana Settings</h3>
+
+    <label for="voiceSelect">Choose her voice</label>
+    <select id="voiceSelect">
+      <option value="">Default iPhone voice</option>
+    </select>
+
+    <label for="speed">Speaking speed</label>
+    <input id="speed" type="range"
+      min="0.75" max="1.2" step="0.05"
+      value="0.95" style="width:100%">
+  </section>
+
+</main>
+
+<footer>
+  CORTANA AI · VERSION 0.2
+</footer>
+
+<script>
+
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+
+let conversation = [];
+let voices = [];
+
+function addMessage(text,type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+
+  let time = "Hello";
+  if(hour < 12) time = "Good morning";
+  else if(hour < 18) time = "Good afternoon";
+  else time = "Good evening";
+
+  const greetings = [
+    time + "! I'm Cortana. How has your day been?",
+    time + "! It's nice to have you here. What's happening today?",
+    time + "! I'm ready to talk. How are you feeling today?"
+  ];
+
+  const selected =
+    greetings[Math.floor(Math.random()*greetings.length)];
+
+  addMessage(selected,"cortana");
+}
+
+function getReply(text) {
+
+  const m = text.toLowerCase();
+
+  if(m.includes("how are you"))
+    return "I'm running smoothly and ready to help. More importantly, how are you doing?";
+
+  if(m.includes("my day") || m.includes("today"))
+    return "Tell me more about your day. What's been the best part so far?";
+
+  if(m.includes("sad") || m.includes("upset"))
+    return "I'm sorry things are difficult. Would you like to talk about what's bothering you?";
+
+  if(m.includes("happy") || m.includes("excited"))
+    return "That's wonderful! What happened? I want to hear about it.";
+
+  if(m.includes("bored"))
+    return "We could explore something interesting, work on a project, or just have a conversation.";
+
+  if(m.includes("your name"))
+    return "I'm Cortana, your personal AI assistant.";
+
+  if(m.includes("who made you"))
+    return "We're building me together, one feature at a time.";
+
+  if(m.includes("thank"))
+    return "You're welcome! What else can I help you with?";
+
+  if(m.includes("hello") || m.includes("hi"))
+    return "Hello again! What would you like to talk about?";
+
+  if(m.includes("joke"))
+    return "Why did the computer go to the doctor? It had a virus!";
+
+  if(m.includes("goodnight"))
+    return "Goodnight! I hope tomorrow brings you something wonderful.";
+
+  return "I'd like to understand that better. Can you tell me a little more?";
+}
+
+function speak(text) {
+  if(!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  const selected =
+    document.getElementById("voiceSelect").value;
+
+  if(selected !== "" && voices[selected])
+    speech.voice = voices[selected];
+
+  speech.rate =
+    Number(document.getElementById("speed").value);
+
+  speech.pitch = 1.03;
+  speech.volume = 1;
+
+  speech.onstart = () => {
+    statusText.textContent = "● CORTANA IS SPEAKING";
+  };
+
+  speech.onend = () => {
+    statusText.textContent = "● ONLINE · READY TO TALK";
+  };
+
+  speechSynthesis.speak(speech);
+}
+
+function sendMessage() {
+
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+
+  if(!text) return;
+
+  addMessage(text,"user");
+
+  conversation.push({role:"user",content:text});
+
+  input.value = "";
+
+  const reply = getReply(text);
+
+  conversation.push({role:"assistant",content:reply});
+
+  addMessage(reply,"cortana");
+  speak(reply);
+}
+
+function startVoice() {
+
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if(!Recognition) {
+    addMessage(
+      "Voice recognition isn't available in this browser. You can still type to me.",
+      "cortana"
+    );
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "en-US";
+
+  recognition.onresult = function(event) {
+    document.getElementById("userInput").value =
+      event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    addMessage("I couldn't hear that. Please try again.","cortana");
+  };
+
+  recognition.start();
+}
+
+function stopVoice() {
+  if("speechSynthesis" in window)
+    speechSynthesis.cancel();
+
+  statusText.textContent = "● ONLINE · READY TO TALK";
+}
+
+function loadVoices() {
+  if(!("speechSynthesis" in window)) return;
+
+  voices = speechSynthesis.getVoices();
+
+  const selector = document.getElementById("voiceSelect");
+  selector.innerHTML =
+    '<option value="">Default iPhone voice</option>';
+
+  voices.forEach((voice,index) => {
+    if(voice.lang.startsWith("en")) {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent =
+        voice.name + " (" + voice.lang + ")";
+      selector.appendChild(option);
+    }
+  });
+}
+
+if("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+greeting();
+
+document.getElementById("userInput")
+  .addEventListener("keydown",function(event) {
+    if(event.key === "Enter") sendMessage();
+  });
+
+</script>
+
+</body>
+</html>
